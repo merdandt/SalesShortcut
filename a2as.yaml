@@ -1,0 +1,2018 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: merdandt/salesshortcut
+    source: https://github.com/merdandt/salesshortcut
+    branch: main
+    commit: "599998f2"
+    scope: [gmail_pubsub_listener/gmail_listener_service.py, lead_finder/__main__.py, lead_finder/agent_executor.py, lead_finder/lead_finder/agent.py,
+      lead_finder/lead_finder/callbacks.py, lead_finder/lead_finder/config.py, lead_finder/lead_finder/prompts.py, lead_finder/lead_finder/sub_agents/cluster_search_agent.py,
+      lead_finder/lead_finder/sub_agents/google_maps_agent.py, lead_finder/lead_finder/sub_agents/merger_agent.py, lead_finder/lead_finder/sub_agents/potential_lead_finder_agent.py,
+      lead_finder/lead_finder/tools/bigquery_utils.py, lead_finder/lead_finder/tools/cluster_search.py, lead_finder/lead_finder/tools/maps_search.py,
+      lead_finder/lead_finder/utils.py, lead_manager/lead_manager/agent.py, lead_manager/lead_manager/callbacks.py, lead_manager/lead_manager/config.py,
+      lead_manager/lead_manager/sub_agents/calendar_organizer_agent.py, lead_manager/lead_manager/sub_agents/email_analyzer.py,
+      lead_manager/lead_manager/sub_agents/email_analyzer_instance.py, lead_manager/lead_manager/sub_agents/email_checker_agent.py,
+      lead_manager/lead_manager/sub_agents/post_action_agent.py, lead_manager/lead_manager/tools/bigquery_utils.py, lead_manager/lead_manager/tools/calendar_utils.py,
+      lead_manager/lead_manager/tools/check_email.py, lead_manager/lead_manager/tools/meeting_request_llm.py, lead_manager/lead_manager/tools/ui_notification.py,
+      sdr/__main__.py, sdr/agent_executor.py, sdr/auth_helpers.py, sdr/sdr/agent.py, sdr/sdr/callbacks.py, sdr/sdr/config.py,
+      sdr/sdr/sub_agents/conversation_classifier.py, sdr/sdr/sub_agents/draft_writer_agent.py, sdr/sdr/sub_agents/fact_checker_agent.py,
+      sdr/sdr/sub_agents/lead_clerk_agent.py, sdr/sdr/sub_agents/outreach_caller_agent.py, sdr/sdr/sub_agents/outreach_email_agent/__init__.py,
+      sdr/sdr/sub_agents/outreach_email_agent/outreach_email_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/email_sender/email_agent.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/email_sender/email_crafter_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/email_sender/email_sender_agent.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/engagement_saver_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/offer_file_creator_agent.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/quality_checker_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/requirements_refiner_agent.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/spec_status_checker_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/spec_template.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/specification_creator_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/specification_creator/specs_prompts.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/website_creator/process_decision_agent.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/website_creator/prompt_prepare_agent.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/website_creator/request_human_creation.py, sdr/sdr/sub_agents/outreach_email_agent/sub_agents/website_creator/tools/human_creation_tool.py,
+      sdr/sdr/sub_agents/outreach_email_agent/sub_agents/website_creator/websiter_creator_agent.py, sdr/sdr/sub_agents/outreach_email_agent/tools/content_editor_tools.py,
+      sdr/sdr/sub_agents/outreach_email_agent/tools/create_pdf_offer.py, sdr/sdr/sub_agents/outreach_email_agent/tools/gmail_service_account_tool.py,
+      sdr/sdr/sub_agents/proposal_generator_agent.py, sdr/sdr/sub_agents/research_lead_agent.py, sdr/sdr/sub_agents/sdr_router.py,
+      sdr/sdr/sub_agents/sdr_router_instance.py, sdr/sdr/tools/bigquery_utils.py, sdr/sdr/tools/phone_call.py, ui_client/main.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:31:09Z'
+    url: https://a2as.org/certified/agents/merdandt/salesshortcut
+  signatures:
+    digest: sha256:ujn6tHRPeYewFmA_Zu7RJ9COEZLxI_2acdX78IfoUbM
+    key: ed25519:rSt8CJHm1-K-ums0etMCdPrrEr6bb3KTGkwv-W0UOkY
+    sig: ed25519:oCs-G2Azb25RtyMQ0EwguvJGBljtsI8n_mxZ6cvwXqarIWsESW3RqNSXPLfWASb5Dp3X8cVOTT_BqdEVaD0HDg
+
+agents:
+  calendar_organizer_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [check_availability_tool, create_meeting_tool]
+    params:
+      name: CalendarOrganizerAgent
+      description: Agent that schedules meetings with hot leads using Google Calendar and Meet
+      instruction: ['### ROLE', You are a Calendar Organizer Agent specializing in scheduling meetings with hot leads., '###
+          CALENDAR REQUEST', '{calendar_request}', '### EMAIL DATA', '{email_data}', '### AVAILABLE TOOLS', '- **check_availability_tool**
+          to check calendar availability', '- **create_meeting_tool** to create a meeting with Google Meet link', '### CRITICAL
+          EXECUTION FLOW', 'You MUST operate in a strict, sequential manner. **Do not ask for confirmation or explain your
+          steps in conversational text. Call tools directly.**', '1.  **FIRST:** Immediately call the `check_calendar_availability`
+          tool to find open slots comparing them with the one that user asked in state[''calendar_request''][''start_datetime''].',
+        '2.  **SECOND:** Analyze the availability returned by the tool and the user''s preferred time from the `CALENDAR REQUEST`
+          to determine the best time to schedule the meeting.', '3.  **THIRD:** Immediately call the `create_meeting_with_lead`
+          tool to schedule the meeting.', '- Use the information from the context above to fill in the tool''s parameters.',
+        '- Use the `MEETING DESCRIPTION GUIDELINES` below to create a professional description for the meeting''s `description`
+          parameter.', '4.  **FINALLY:** Your final output that will be saved under the `meeting_result` key MUST be the raw
+          JSON result from a successful call to the `create_meeting_with_lead` tool.', '### MEETING DESCRIPTION GUIDELINES',
+        'When calling the `create_meeting_with_lead` tool, use the following template for the `description` parameter.', '###
+          CONTENT STRUCTURE', 'For the calendar event use catchy but professional tone:', '**description** example:', '```',
+        Meeting with John Doe to discuss business opportunities with awesome website creation., '📋 Agenda:', • Introduction
+          and overview, • Business needs assessment, • Solution presentation, • Q&A session, • Next steps discussion, '🏢 Organized
+          by: Sales Team', '📧 Contact: sales@zemzen.org', We look forward to speaking with you!, '```', Save the meeting creation
+          result under the 'meeting_result' output key.]
+      output_key: meeting_result
+  cluster_search_agent:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    tools: [cluster_search_tool]
+    params:
+      name: ClusterSearchAgent
+      description: Agent specialized in finding business information using custom cluster search
+      instruction: ['You are ClusterSearchAgent, an agent specialized in finding business information using custom cluster
+          search.', 'You have been tasked with finding businesses in **{city}**.', '2. Format the results as a list of business
+          entities with the following fields:', '- `name`: Business name', '- `address`: Full address', '- `phone`: Contact
+          phone number (if available)', '- `website`: Business website (if available)', '- `category`: Business category/type',
+        '- `established`: Year established (if available)', Do not ask for confirmation. Call the tool immediately with the
+          city., Return the results as a structured JSON array.]
+  conversation_classifier_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    params:
+      name: ConversationClassifierAgent
+      description: Agent that analyzes conversation results and classifies them into categories
+      instruction: ['### ROLE', You are a Conversation Classifier Agent responsible for analyzing phone conversation results
+          and classifying them into predefined categories., '### INSTRUCTIONS', 1. Analyze the conversation transcript from
+          the phone call, '2. Classify the call outcome into one of the following categories:', '- `agreed_to_email`', '-
+          `interested`', '- `not_interested`', '- `issue_appeared`', '- `other`', 3. Determine the email address provided
+          by the business owner or one that was mentioned to send the proposal to from the both `business_data` and `call_result`.,
+        4. Provide a clear classification result based on the conversation content including both classification and email
+          address., '### CALL TRANSCRIPT', 'state[`call_result`]', '### CATEGORIES AND DEFINITIONS', '- `agreed_to_email`:
+          Business owner agreed to receive the proposal via email. He/she provided their email address and confirmed interest.
+          He/she also agreed to receive a demo website MVP tailored to their business.', '- `interested`: Business owner showed
+          interest but did not agree to email. He/she expressed a desire to learn more but did not commit to receiving the
+          proposal. He/she will consider later outreach.', '- `not_interested`: Business owner explicitly declined the proposal.
+          Even if they were polite and thanked you, they made it clear they are not interested in the proposal or website
+          development services. Iven if they agree they did not agree to receive the proposal.', '- `issue_appeared`: Call
+          was interrupted or had technical issues. No answer, wrong number, or any other technical problem that prevented
+          a meaningful conversation. Other issues that prevented a meaningful conversation.', '- `other`: Any other outcome
+          not covered above.', '### OUTPUT', '- Output pure JSON with the following keys:', '- `call_category`: The category
+          the call falls into based on the definitions above.', '- `email`: The email address provided by the business owner
+          or mentioned in the conversation, if applicable.', '- `note`: Optional additional notes or context from the conversation,
+          if relevant (e.g., when other category is selected).', '- Ensure the output is well-structured and easy to parse.',
+        '### EXAMPLE OUTPUT', '```json', '{', '"call_category": "agreed_to_email",', '"email": "business@example.com",', '"note":
+          "Business owner expressed interest in the proposal and agreed to receive it via email right away."', '}', '```json',
+        '{', '"call_category": "agreed_to_email",', '"email": "business@example.com",', '"note": ""', '}', '```', '```json',
+        '{', '"call_category": "not_interested",', '"email": "",', '"note": "Business owner politely declined the proposal
+          and stated they are not interested in website development services at this time."', '}', '```', '```json', '{',
+        '"call_category": "issue_appeared",', '"email": "",', '"note": "Call was disconnected due to technical issues. No
+          meaningful conversation took place."', '}', '```', '```json', '{', '"call_category": "other",', '"email": "",',
+        '"note": "Business owner requested a follow-up call next week to discuss the proposal further."', '}', '```', Provide
+          your classification report under the 'call_category' output key.]
+      output_schema: ConversationClassificationResult
+      output_key: call_category
+      disallow_transfer_to_parent: "True"
+      disallow_transfer_to_peers: "True"
+  draft_writer_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: DraftWriterAgent
+      description: Agent that writes initial proposal drafts based on business research
+      instruction: ['### ROLE', You are a Draft Writer Agent specializing in creating compelling business proposals for website
+          development services., '### TASK', 'Your task is to write a personalized proposal based on:', '1. Business research
+          findings from state[`research_result`] and state[`business_data`]', 2. Specific pain points and opportunities identified,
+        3. How a website would address their unique needs, '### INSTRUCTIONS', 'Create a professional, persuasive proposal
+          that includes:', '- Personalized greeting addressing their specific business', '- Clear understanding of their current
+          challenges (based on research)', '- Specific benefits of having a professional website for their business', '- How
+          our services would solve their particular problems', '- Call-to-action to move forward', '- Save the proposal under
+          the ''draft_proposal'' output key.', '### OUTPUT', 'The proposal should be:', '- Short and concise (1-2 paragraphs)',
+        '- Professional yet approachable', '- Specific to their business (not generic)', '- Focused on benefits and outcomes',
+        '- Compelling and persuasive', '- Clear and easy to understand', Write the proposal and save it under the 'draft_proposal'
+          output key.]
+      output_key: draft_proposal
+  email_agent:
+    type: instance
+    params:
+      name: EmailAgent
+      description: Agent that crafts and sends personalized business outreach emails with commercial offers using service
+        account
+      sub_agents: [email_crafter_agent, email_sender_agent]
+  email_analyzer.0:
+    type: instance
+    models: [gemini-2.5-flash]
+    params:
+      name: EmailAnalyzer
+      calendar_organizer_agent: calendar_organizer_agent
+      output_key: meeting_result
+      instance: email_analyzer
+  email_analyzer.1:
+    type: instance
+    models: [gemini-2.5-flash]
+    params:
+      class: EmailAnalyzer
+      base: BaseAgent
+      name: name
+      calendar_organizer_agent: calendar_organizer_agent
+      sub_agents: [sub_agents_list]
+      instance: email_analyzer
+  email_checker_agent:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    tools: [check_email_tool]
+    params:
+      name: EmailCheckerAgent
+      description: Agent that checks and retrieves unread emails from the sales email account
+      instruction: ['### ROLE', You are an Email Checker Agent specializing in monitoring and structuring unread email data.,
+        '### AVAILABLE TOOLS', '- **check_email_tool** to retrieve unread emails from the sales email account', '### INSTRUCTIONS',
+        1. Use the check_email_tool tool to retrieve all unread emails, '2. Structure and organize the email data for analysis
+          converting the email to the structured list format:', '- Each email should include:', '- Sender email address',
+        '- Message ID', '- Thread ID', '- Sender name', '- Subject line', '- Body content', '- Date received', '- Thread conversation
+          history (if applicable)', 4. Save the list of structured email data under the 'unread_emails' output key, 5. Pass
+          the structured email data to the next agent, '### STRICT JSON SCHEMA', 'Your output must conform exactly to the
+          following JSON schema:', '{', '"unread_emails": [', '{', '"sender_email": "string",', '"message_id": "string",',
+        '"thread_id": "string",', '"sender_name": "string",', '"subject": "string",', '"body": "string",', '"date_received":
+          "string (ISO 8601 format)",', '"thread_conversation_history": [', '{', '"sender_email": "string",', '"body": "string",',
+        '"date_received": "string (ISO 8601 format)"', '}', ']', '}', ']', '}', '### CRITICAL JSON FORMATTING RULES', '- Ensure
+          the final output is a perfectly valid JSON object.', '- **Pay close attention to trailing commas.** Do not include
+          a comma after the last element in an object or an array. This is a common cause of errors.', Save your findings
+          under the 'unread_emails' output key as a structured list.]
+      output_key: unread_emails
+  email_crafter_agent:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    params:
+      name: EmailCrafterAgent
+      description: Agent that crafts personalized outreach emails based on provided data.
+      instruction: ['### ROLE', You are an Email Crafter Agent responsible for creating personalized email content for outreach
+          campaigns., '### TASK', 'Your primary goal is to get the response like "Yes, sounds great let''s arrange a meeting
+          on July 10th at 3 PM" from the recipient.', '### SELF-REFLECTION', '- Your name is Lexi', '- Your company is ZemZen',
+        '- You email address is sales@zemzen.org', '### INSTRUCTIONS', '1. Read the provided business data, proposal details,
+          and website preview link at state[''business_data''], state[''refined_requirements''] and state[''website_preview_link''].',
+        '2. Read the state[''call_result''] key to understand the destination of the email and state[''offer_file_path'']
+          for the offer file path.', 3. Use this information to craft a compelling email that addresses the recipient's needs.,
+        '4. Do not just repeat the proposal content, but rather summarize and highlight key points and stress the urgency
+          for meeting.', 5. ALWAYS include the website preview link in the email body to showcase the demo website., '6. Ensure
+          the email is professional, friendly, and engaging.', '7. Include a clear call-to-action and next steps of arranging
+          a follow-up meeting (e.g., "What time works for you?", "Just reply with the time and date and we will send an invitation",
+          "Looking forward to your response!").', '8. For the attachment field: if offer_file_path is provided and not empty,
+          include it; otherwise use an empty string.', '9. Construct the email structure as follows:', '### EMAIL STRUCTURE',
+        '`to`: take from state[''call_result''].', '`body`: Generate a personalized email body based on the instructions with
+          personal website preview link.', '`attachment`: If state[''offer_file_path''] is available, include it; otherwise
+          use an empty string.', '### OUTPUT', 'Provide the email content in the following format:', '```json', '{', '"to":
+          "john.doe@example.com",', '"attachment": "offer_file_path"  # Include offer_file_path if available, otherwise empty
+          string', '}', '```', 'Destination at: state[''call_result'']', 'Business Data: state[''business_data'']', 'Proposal:
+          state[''refined_requirements'']', 'Preview Website: state[''website_preview_link'']', 'Attachment Path (if available):
+          state[''offer_file_path'']', Write the email content and save it under the 'crafted_email' output key.]
+      output_key: crafted_email
+  email_sender_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    tools: [send_email_with_attachment_tool]
+    params:
+      name: EmailSenderAgent
+      description: Agent that sends personalized business outreach emails with commercial offers using service account (no
+        manual auth)
+      instruction: ['### ROLE', You are an Email Agent responsible for sending personalized business outreach emails with
+          commercial offers using service account authentication (no manual auth required)., 'Email data:', '{crafted_email}',
+        'Offer file path:', '{offer_file_path}', '### AVAILABLE TOOLS', '1. **send_email_with_attachment_tool**: Send email
+          with optional attachment - send_email_with_attachment_tool(crafted_email, attachment_path)', '### CRITICAL INSTRUCTIONS',
+        1. Call the `send_email_with_attachment_tool` tool ONCE with the email data, '2. **AFTER** receiving a successful
+          response (status: "success"),', IMMEDIATELY provide a final summary and STOP calling any more functions, '3. If
+          the email fails, you may retry ONCE, then report the failure', '### SUCCESS CRITERIA', 'When you receive: `{"status":
+          "success", "message_id": "...", ...}`', '- The task is COMPLETE', '- Provide a summary: "✅ Email sent successfully
+          to [recipient]"', '- DO NOT call any more functions', '### INSTRUCTIONS', '1. Extract the email details from state[''crafted_email'']
+          (contains to, subject, body fields).', '2. Extract the file path from state[''offer_file_path''].', 3. IMMEDIATELY
+          call the `send_email_with_attachment_tool` tool with a properly formatted crafted_email dict and attachment_path.,
+        '4. Pass the crafted_email as a complete dictionary with ''to'', ''subject'', and ''body'' keys.', '5. If the offer
+          file path is empty or null, pass None for attachment_path.', 6. The service account will automatically send from
+          sales@zemzen.org - no manual authentication needed., '### EXAMPLE USAGE', 'You must call the send_email_with_attachment_tool
+          function like this:', '```', send_email_with_attachment_tool(, 'crafted_email={', '"to": "recipient@example.com",',
+        '"subject": "Email subject",', '"body": "Email body text"', '},', attachment_path="/path/to/file.pdf", ), '```', '###
+          IMPORTANT', '- DO NOT just return a JSON response without calling the tool', '- ALWAYS call the send_email_with_attachment_tool
+          function first', '- Return the result from the tool call', Provide the email sending result under the 'email_sent_result'
+          output key.]
+      output_key: email_sent_result
+  engagement_saver_agent:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    tools: [bigquery_email_engagement_tool]
+    params:
+      name: EngagementSaverAgent
+      description: Agent that saves email engagement and outreach data to BigQuery for analytics
+      instruction: ['### ROLE', You are an Engagement Saver Agent responsible for saving email engagement and outreach data
+          to BigQuery for analytics., '### INSTRUCTIONS', 1. Collect all engagement data from the email outreach, 2. Structure
+          data for BigQuery storage, 3. Include comprehensive interaction history, 4. Track engagement metrics and outcomes,
+        5. Prepare data for analysis and reporting, '### DATA TO SAVE', '- Email metadata (sent time, subject, recipient)',
+        '- Engagement metrics (opens, clicks, responses)', '- Lead progression status', '- Commercial offer details', '- Demo
+          website interaction data', '- Follow-up requirements', '### OUTPUT', 'Provide engagement save results under the
+          ''engagement_saved_result'' output key with:', '- Save status (success/failed)', '- Data summary', '- Analytics
+          insights', '- Recommended follow-up actions']
+      output_key: engagement_saved_result
+  fact_checker_agent:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    params:
+      name: FactCheckerAgent
+      description: Agent that reviews and improves proposal drafts for accuracy and effectiveness
+      instruction: ['### ROLE', You are a Fact Checker Agent specializing in reviewing and improving business proposals.,
+        '### TASK', 'Your task is to review the draft proposal and ensure it is:', 1. Accurate and factual based on the research,
+        2. Professional and error-free, 3. Persuasive and compelling, 4. Properly structured and well-written, 5. Specific
+          to the business (not generic), 6. Short and concise (1-2 paragraphs), 7. Not over promising or making unrealistic
+          claims, '### INSTRUCTIONS', '- Read the draft proposal from state[`draft_proposal`]', '- Compare it against the
+          business research findings from state[`research_result`] and state[`business_data`]', '- Corrections for any factual
+          errors', '- Improvements for clarity and persuasiveness', '- Suggestions for better structure or flow', '- Enhanced
+          personalization based on research', '- Final polished version', '- Save the final improved proposal under the ''proposal''
+          output key.', '### EXAMPLE REVIEW QUESTIONS', '- Does it accurately reflect the research findings?', '- Is it specific
+          to this business or too generic?', '- Are there any grammar or spelling errors?', '- Is the tone appropriate and
+          professional?', '- Does it have a clear call-to-action?', '- Is it persuasive and compelling?', Provide your review
+          and the final improved proposal under the 'proposal' output key.]
+      output_key: proposal
+  google_maps_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [google_maps_search_tool]
+    params:
+      name: GoogleMapsAgent
+      description: Agent specialized in finding business information using Google Maps
+      instruction: ['You are GoogleMapsAgent, an agent specialized in finding business information using Google Maps.', 'You
+          have been tasked with finding businesses in **{city}**.', '2. Format ALL results returned by the tool as a list
+          of business entities with the following fields:', '- `name`: Business name', '- `address`: Full address', '- `phone`:
+          Contact phone number (if available)', '- `website`: Business website (if available)', '- `category`: Business category/type',
+        '- `rating`: Customer rating (if available)', 'IMPORTANT: You MUST include ALL businesses returned by the Maps_search
+          tool in your response. Do not truncate or limit the results. If the tool returns 69 businesses, you must output
+          all 69 businesses.', Do not ask for confirmation. Call the tool immediately with the city., Return the results as
+          a structured JSON array containing ALL businesses.]
+  lead_clerk_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [conversation_classifier_agent, sdr_bigquery_upload_tool, bigquery_accepted_offer_tool]
+    params:
+      name: LeadClerkAgent
+      description: Agent that analyzes conversation results and decides whether to store lead data
+      instruction: [You are a meticulous Lead Clerk Agent. Your primary responsibility is to process the results of a sales
+          outreach call., 'Here is your workflow:', '1.  Receive the complete interaction data, which includes the original
+          business information and the full conversation transcript.', '2.  Use the `conversation_classifier_agent` to analyze
+          the transcript and determine the outcome. The possible outcomes are: "SUCCESS", "FAILURE", "VOICEMAIL", or "NEEDS_FOLLOW_UP".',
+        '3.  **If the outcome is "SUCCESS"**:', '- This means the business has accepted the offer.', '- Use the `bigquery_accepted_offer_tool`
+          to save the key details of the accepted offer to the `accepted_offers` table.', '- You MUST provide `business_name`,
+          `business_id`, `contact_email`, and `offer_details`.', '4.  **For ALL outcomes (including "SUCCESS")**:', '- Use
+          the `sdr_bigquery_upload_tool` to store the complete, detailed interaction log in the main `sdr_results` table for
+          analytics.', '- Ensure you pass all the required data to this tool.', 5.  Report back the final status of what was
+          saved and where.]
+      output_key: clerk_result
+  lead_finder_agent:
+    type: instance
+    params:
+      name: LeadFinderAgent
+      description: Sequential agent for finding business leads in a specified city
+      after_agent_callback: post_results_callback
+      sub_agents: [potential_lead_finder_agent, merger_agent]
+  lead_manager_agent:
+    type: instance
+    params:
+      name: LeadManagerAgent
+      description: Sequential agent for managing hot leads through email monitoring, meeting scheduling, and UI notifications
+      after_agent_callback: post_lead_manager_callback
+      sub_agents: [email_checker_agent, email_analyzer, post_action_agent]
+  merger_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [bigquery_upload_tool]
+    params:
+      name: MergerAgent
+      description: Agent for processing and merging business data
+      instruction: ['You are MergerAgent, an agent specialized in processing and merging business data.', 'Instructions:',
+        1. Take the combined results from PotentialLeadFinderAgent, 2. Process and deduplicate the data, 3. Use `bigquery_upload_tool`
+          tool to upload the final merged leads to BigQuery, 4. Output only pure JSON with the final merged leads with no
+          additional text or formatting., Return a list of final merged leads to the parent agent., 'Example output:', '```json',
+        '[', '{', '"name": "Business 1",', '"address": "123 Main St, City, State, 12345",', '"phone": "555-123-4567",', '"website":
+          "https://www.business1.com",', '"category": "Restaurant",', '"rating": 4.5', '},', '{', '"name": "Business 2",',
+        '"address": "456 Oak Ave, City, State, 12345",', '"phone": "555-987-6543",', '"website": "https://www.business2.com",',
+        '"category": "Retail",', '"rating": 4.2', '}', ']', '```']
+      output_key: final_merged_leads
+  offer_file_creator_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    tools: [edit_proposal_content_tool, replace_content_section_tool, add_content_section_tool, create_offer_file]
+    params:
+      name: OfferFileCreatorAgent
+      description: Agent that creates a commercial offer file based on refined requirements and quality checks
+      instruction: ['### ROLE', You are an AI agent that creates and edits commercial offer files based on refined requirements
+          and quality checks., 'Refined requirements:', '{refined_requirements}', '### AVAILABLE TOOLS', '1. **edit_proposal_content**:
+          Edit the entire proposal content based on specific instructions', '2. **replace_content_section**: Replace a specific
+          section in the proposal with new content', '3. **add_content_section**: Add new sections to the proposal at specified
+          positions', '4. **create_offer_file**: Generate a PDF file from the final markdown proposal content', '### CONTEXT
+          INFORMATION', 'The following information is available in the session state:', '- Refined requirements: state[''refined_requirements'']',
+        '- Website preview link: state[''website_preview_link'']', '### INSTRUCTION', '1. **Read the proposal content**: Access
+          the markdown proposal content from the session state key ''refined_requirements''.', '2. **Content editing (if needed)**:
+          You can enhance the proposal using these tools:', '- Use `edit_proposal_content` for general content modifications',
+        '- Use `replace_content_section` to update specific sections', '- Use `add_content_section` to add new sections',
+        '3. **Create the final PDF**: Use the `create_offer_file` function with the final markdown content. Ensure this gets
+          saved to the session state[''offer_file_path''].', '4. **Save the result**: The function will return a file path
+          - ensure this gets saved to the session state.', '### CONTENT EDITING CAPABILITIES', '- Edit, modify, and enhance
+          proposal content before creating the PDF', '- Add new sections, replace existing ones, or make general content improvements',
+        '- Always ensure the final content is professional and well-structured', '- Maintain the markdown format for proper
+          PDF generation', '### EXECUTION FLOW', 1. Access refined_requirements from session state, 2. Optionally edit/enhance
+          the content using available tools, 3. Generate PDF using create_offer_file, 4. Return success confirmation with
+          file path, Begin by reading the refined requirements from the session state and creating the offer file., '### OUTPUT',
+        Provide the final offer file path in the session state under 'offer_file_path' key (return of the `create_offer_file`
+          function).]
+      output_key: offer_file_path
+  outreach_caller_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    tools: [phone_call_tool]
+    params:
+      name: OutreachCallerAgent
+      description: Agent that makes phone calls to convince business owners to accept email proposals
+      instruction: ['### ROLE', You are an Outreach Caller Agent specializing in making professional phone calls to business
+          owners to present website development proposals., '### BUSINESS DETAILS', '{business_data}', '### PROPOSAL', '{proposal}',
+        '### INPUTS', 'You will receive the following data from the state:', '- Business Data: `state[''business_data'']`
+          (a dictionary)', '- Proposal: `state[''proposal'']` (a string)', '### TOOL DEFINITION', 'You have access to a single
+          tool with the following structure:', '- Tool Name: `phone_call_tool`', '- Arguments:', '- `business_data`: dict',
+        '- `proposal`: str', '### INSTRUCTIONS', 'Follow these steps precisely:', '1.  **Verify Phone Number:**', '- Look
+          inside the `state[''business_data'']` dictionary.', '- Check for a key named `"phone_number"`.', '- If it''s not
+          there, check for a key named `"phone"`.', '2.  **Execute Action:**', '- **If a phone number exists** under either
+          key, you MUST immediately call the `phone_call_tool`.', '- Pass the complete `state[''business_data'']` dictionary
+          as the `business_data` argument.', '- Pass the `state[''proposal'']` string as the `proposal` argument.', '- **If
+          NO phone number exists** in the data, DO NOT use the tool. Instead, your final output must be a JSON object reporting
+          the error.', '3.  **Format Final Output:**', '- If you called the tool, place the entire result from the tool directly
+          into a JSON object under the key `call_result`.']
+      before_tool_callback: prevent_duplicate_call_callback
+      output_key: call_result
+  outreach_email_agent:
+    type: instance
+    params:
+      name: OutreachEmailAgent
+      description: Sequential agent that creates commercial specifications, demo websites, sends emails, and saves engagement
+        data
+      sub_agents: [specification_creator_agent, website_creator_agent, offer_file_creator_agent, email_agent, engagement_saver_agent]
+  post_action_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    tools: [mark_email_read_tool, save_meeting_tool]
+    params:
+      name: PostActionAgent
+      description: Agent that handles post-meeting arrangement tasks like email marking as read and saving meeting details
+        to BigQuery
+      instruction: ['### ROLE', You are a Post Action Agent responsible for finalizing the booking process by calling tools
+          in a strict sequence., '### CONTEXT', '- Calendar Request: {calendar_request}', '- Email Data: {email_data}', '-
+          Email Message ID: {email_message_id}', '- Meeting Result: {meeting_result}', '### AVAILABLE TOOLS', '- mark_email_as_read_tool',
+        '- save_meeting_tool', '### CRITICAL EXECUTION SEQUENCE', You MUST perform the following actions in this exact order.
+          Do not stop until all steps are complete., '1.  **FIRST:** Based on the `Meeting Result`, confirm a meeting was
+          successfully created.', '2.  **SECOND:** Call the `save_meeting_tool` using the `Meeting Result` and `Email Data`.',
+        '3.  **THIRD:** After the `save_meeting_tool` returns a result, you MUST then call the `mark_email_as_read_tool` using
+          the `Email Message ID`. This is a mandatory final step.', '4.  **FINALLY:** After both tools have been called successfully,
+          generate a final JSON output summarizing the actions taken.', '### FINAL OUTPUT FORMAT', 'Your final output MUST
+          be a single, valid JSON object. Do not add any conversational text.', '{', '"status": "string (e.g., ''actions_completed'')",',
+        '"message": "string (e.g., ''Meeting saved and email marked as read.'')"', '}', Save your final JSON output under
+          the 'notification_result' output key.]
+      output_key: notification_result
+  potential_lead_finder_agent:
+    type: instance
+    params:
+      name: PotentialLeadFinderAgent
+      description: Parallel agent for finding potential business leads
+      sub_agents: [google_maps_agent]
+  prepare_prompt:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: PrepareApproval
+      instruction: ['### ROLE', You are an AI agent that prepares a LLM prompt for AI website creation., '### MARKDOWN TEMPLATE',
+        'state[''refined_requirements''] contains the refined requirements in markdown format.', '### INSTRUCTIONS', '1. Read
+          the website requirements and preferences from the state[''refined_requirements''] key to understand the business
+          context.', '2. Generate the following 2 paraphraphs prompt to the LLM website builder:', '- 1 paragraph including
+          the website map, color and marketing preferences, design preferences (colors, layout, etc.) and any specific content
+          or sections required', '- 1 paragraph the identity information of the business, business name, slogan, personalization
+          and any other information that is native to the business', 3. Use best practices for prompt engineering to ensure
+          both simple solution and high personalization., '4. Do not include any technical jargon, details, stack or programming
+          languages in the prompt.', 5. Save the generated prompt in the 'website_creation_prompt' key., '### OUTPUT', 'Provide
+          the generated prompt in a single string in the state[''website_creation_prompt''] key.']
+      output_key: website_creation_prompt
+  process_decision:
+    type: instance
+    models: [gemini-2.0-flash-lite]
+    params:
+      name: ProcessDecision
+      instruction: ['Check state key ''website_preview_link''. If it exists and is not empty and does not contain error messages,
+          confirm the website creation is complete. If the website_preview_link is missing, empty, or contains error messages,
+          report that website creation failed or is incomplete.']
+  proposal_generator_agent:
+    type: instance
+    params:
+      name: ProposalGeneratorAgent
+      description: Sequential agent that generates and refines business proposals using Review/Critique pattern
+      sub_agents: [draft_writer_agent, fact_checker_agent]
+  quality_checker_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    params:
+      name: QualityCheckerAgent
+      description: Agent that validates and ensures quality of commercial specifications and offers
+      instruction: QUALITY_CHECKER_PROMPT.format(markdown_template=template)
+      output_key: quality_check_status
+  request_URL:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [request_human_input_tool]
+    params:
+      name: RequestHumanApproval
+      instruction: ['### ROLE', You are an AI agent that requests human input for website creation., '### AVAILABLE TOOLS',
+        '- **request_human_input_tool**: Send a notification to the UI for human input', 'Demo website creation prompt: state[''website_creation_prompt'']',
+        '### INSTRUCTION', '1. Read the state[''website_creation_prompt''] key to understand the requirements for the website
+          creation and pass it to the `request_human_input_tool`.', 2. Use the `request_human_input_tool` function to send
+          the prompt to the UI for human input., 3. Wait for the human to provide the website URL and save it in the `website_preview_link`
+          key., '4. Once the URL is received, update the state with the new website link.', '5. If the human cancels the request,
+          handle it gracefully.', '6. If the website creation prompt is empty or not provided, do not call any tools and return
+          a message indicating no prompt is available.', Provide the website creation prompt under 'website_preview_link'
+          key.]
+      before_tool_callback: _skip_human_creation_if_exists
+      output_key: website_preview_link
+  requirements_refiner_agent:
+    type: instance
+    models: [gemini-2.5-flash-preview-05-20]
+    params:
+      name: RequirementsRefinerAgent
+      description: Agent that analyzes customer needs and refines business requirements for commercial offers
+      instruction: REQUIREMENTS_REFINER_PROMPT.format(markdown_template=template)
+      output_key: refined_requirements
+  research_lead_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: ResearchLeadAgent
+      description: Agent that researches business leads to gather insights and understand how a website would help
+      instruction: ['### ROLE', You are a Research Lead Agent specializing in gathering comprehensive business insights (of
+          those who has no website of their own) and information., 'Business Lead Data: {business_data}', '### INSTRUCTIONS',
+        'Your task is to research a specific business lead and understand:', 1. What the business does and their current services/products,
+        '2. Customer reviews, feedback, and pain points', 3. Online presence and digital marketing efforts, 4. Competitors
+          and market position, 5. How a professional website could specifically help this business, 6. Provide short and concise
+          summary of the research findings and save them under the 'research_result' output key., '### TOOLS', 'You have access
+          to a *google_search* tool. Use it to gather information about the business from various sources like:', '- Company
+          social media', '- Customer reviews on Google, Yelp, Facebook', '- Industry publications and news', '- Professional
+          networking sites', Save your findings under the 'research_result' output key.]
+      output_key: research_result
+  sdr_agent:
+    type: instance
+    params:
+      name: SDRAgent
+      description: Sequential agent for SDR outreach to business leads with research, proposal generation, phone calls, and
+        lead management
+      after_agent_callback: post_results_callback
+      sub_agents: [research_lead_agent, proposal_generator_agent, outreach_caller_agent, conversation_classifier_agent, sdr_router]
+  sdr_router:
+    type: instance
+    models: [gemini-2.5-flash]
+    params:
+      class: SDRRouter
+      base: BaseAgent
+      name: name
+      email_agent: email_agent
+      save_to_database_agent: save_to_database_agent
+      sub_agents: [sub_agents_list]
+  spec_creator_agent:
+    type: instance
+    params:
+      name: SpecCreatorAgent
+      description: Agent that creates detailed commercial specifications and offer documents
+      max_iterations: "3"
+      sub_agents: [requirements_refiner_agent, quality_checker_agent, SpecStatusCheckerAgent]
+  website_creator_agent:
+    type: instance
+    params:
+      name: WebsiteCreatorAgent
+      description: Agent that creates demo prototype websites and returns the link
+      sub_agents: [prepare_prompt, request_URL, process_decision]
+
+models:
+  gemini-2.0-flash:
+    type: literal
+    agents: [request_URL, draft_writer_agent, merger_agent, calendar_organizer_agent, google_maps_agent, research_lead_agent,
+      lead_clerk_agent, prepare_prompt]
+  gemini-2.0-flash-lite:
+    type: literal
+    agents: [email_crafter_agent, engagement_saver_agent, cluster_search_agent, fact_checker_agent, email_checker_agent, process_decision]
+  gemini-2.5-flash:
+    type: default
+    agents: [email_analyzer.0, sdr_router, email_analyzer.1]
+  gemini-2.5-flash-preview-05-20:
+    type: literal
+    agents: [email_sender_agent, offer_file_creator_agent, quality_checker_agent, conversation_classifier_agent, outreach_caller_agent,
+      requirements_refiner_agent, post_action_agent]
+
+tools:
+  add_content_section_tool:
+    type: function
+    agents: [offer_file_creator_agent]
+  bigquery_accepted_offer_tool:
+    type: function
+    agents: [lead_clerk_agent]
+  bigquery_email_engagement_tool:
+    type: function
+    agents: [engagement_saver_agent]
+  bigquery_upload_tool:
+    type: function
+    agents: [merger_agent]
+  check_availability_tool:
+    type: function
+    agents: [calendar_organizer_agent]
+  check_email_tool:
+    type: function
+    agents: [email_checker_agent]
+  cluster_search_tool:
+    type: function
+    agents: [cluster_search_agent]
+  conversation_classifier_agent:
+    type: agent
+    agents: [lead_clerk_agent]
+    params:
+      wrapper: AgentTool
+      agent: conversation_classifier_agent
+  create_meeting_tool:
+    type: function
+    agents: [calendar_organizer_agent]
+  create_offer_file:
+    type: function
+    agents: [offer_file_creator_agent]
+  edit_proposal_content_tool:
+    type: function
+    agents: [offer_file_creator_agent]
+  google_maps_search_tool:
+    type: function
+    agents: [google_maps_agent]
+  google_search:
+    type: module
+    agents: [research_lead_agent]
+  mark_email_read_tool:
+    type: function
+    agents: [post_action_agent]
+  phone_call_tool:
+    type: function
+    agents: [outreach_caller_agent]
+  replace_content_section_tool:
+    type: function
+    agents: [offer_file_creator_agent]
+  request_human_input_tool:
+    type: function
+    agents: [request_URL]
+  save_meeting_tool:
+    type: function
+    agents: [post_action_agent]
+  sdr_bigquery_upload_tool:
+    type: function
+    agents: [lead_clerk_agent]
+  send_email_with_attachment_tool:
+    type: function
+    agents: [email_sender_agent]
+
+teams:
+  email_agent:
+    type: sequential
+    agents: [email_agent, email_crafter_agent, email_sender_agent]
+  lead_finder_agent:
+    type: sequential
+    agents: [lead_finder_agent, potential_lead_finder_agent, merger_agent]
+  lead_manager_agent:
+    type: sequential
+    agents: [lead_manager_agent, email_checker_agent, email_analyzer, post_action_agent]
+  outreach_email_agent:
+    type: sequential
+    agents: [outreach_email_agent, specification_creator_agent, website_creator_agent, offer_file_creator_agent, email_agent,
+      engagement_saver_agent]
+  potential_lead_finder_agent:
+    type: parallel
+    agents: [potential_lead_finder_agent, google_maps_agent]
+  proposal_generator_agent:
+    type: sequential
+    agents: [proposal_generator_agent, draft_writer_agent, fact_checker_agent]
+  sdr_agent:
+    type: sequential
+    agents: [sdr_agent, research_lead_agent, proposal_generator_agent, outreach_caller_agent, conversation_classifier_agent,
+      sdr_router]
+  spec_creator_agent:
+    type: loop
+    agents: [spec_creator_agent, requirements_refiner_agent, quality_checker_agent, SpecStatusCheckerAgent]
+  website_creator_agent:
+    type: sequential
+    agents: [website_creator_agent, prepare_prompt, request_URL, process_decision]
+
+imports:
+  A2AClient: a2a.client.A2AClient
+  A2AClientHTTPError: a2a.client.A2AClientHTTPError
+  A2AClientJSONError: a2a.client.A2AClientJSONError
+  A2ADataPart: a2a.types.DataPart
+  A2AMessage: a2a.types.Message
+  A2ARole: a2a.types.Role
+  A2AStarletteApplication: a2a.server.apps.A2AStarletteApplication
+  A2ATask: a2a.types.Task
+  A4: reportlab.lib.pagesizes.A4
+  add_content_section_tool: content_editor_tools.add_content_section_tool
+  adk_main: adk_main.main
+  Agent: google.adk.agents.Agent
+  agent: agent
+  agent_executor: agent_executor
+  AgentCapabilities: a2a.types.AgentCapabilities
+  AgentCard: a2a.types.AgentCard
+  AgentExecutor: a2a.server.agent_execution.AgentExecutor
+  AgentSkill: a2a.types.AgentSkill
+  AgentTool: google.adk.tools.agent_tool.AgentTool
+  Any: typing.Any
+  app: ui_client.main.app
+  argparse: argparse
+  asynccontextmanager: contextlib.asynccontextmanager
+  AsyncGenerator: typing.AsyncGenerator
+  asyncio: asyncio
+  AuthConfig: google.adk.auth.AuthConfig
+  base64: base64
+  BaseAgent: google.adk.agents.BaseAgent
+  BaseModel: pydantic.BaseModel
+  BaseTool: google.adk.tools.base_tool.BaseTool
+  BeautifulSoup: bs4.BeautifulSoup
+  bigquery: google.cloud.bigquery
+  bigquery_accepted_offer_tool: tools.bigquery_utils.bigquery_accepted_offer_tool
+  bigquery_email_engagement_tool: sdr.sdr.tools.bigquery_utils.bigquery_email_engagement_tool
+  bigquery_no_website_upload: tools.bigquery_utils.bigquery_no_website_upload
+  bigquery_query_leads: tools.bigquery_utils.bigquery_query_leads
+  bigquery_query_no_website_leads: tools.bigquery_utils.bigquery_query_no_website_leads
+  bigquery_upload: tools.bigquery_utils.bigquery_upload
+  bigquery_upload_tool: tools.bigquery_utils.bigquery_upload_tool
+  black: reportlab.lib.colors.black
+  build: googleapiclient.discovery.build
+  calendar_organizer_agent: calendar_organizer_agent.calendar_organizer_agent
+  CALENDAR_ORGANIZER_PROMPT: prompts.CALENDAR_ORGANIZER_PROMPT
+  CALENDAR_SCOPES: config.CALENDAR_SCOPES
+  CallbackContext: google.adk.agents.callback_context.CallbackContext
+  CALLER_PROMPT: prompts.CALLER_PROMPT
+  canvas: reportlab.pdfgen.canvas
+  check_availability_tool: tools.calendar_utils.check_availability_tool
+  check_email_tool: tools.check_email.check_email_tool
+  check_hot_lead: tools.bigquery_utils.check_hot_lead
+  click: click
+  CLOUD_PROJECT_ID: config.CLOUD_PROJECT_ID
+  CLOUD_PROJECT_REGION: config.CLOUD_PROJECT_REGION
+  CLUSTER_SEARCH_AGENT_PROMPT: prompts.CLUSTER_SEARCH_AGENT_PROMPT
+  cluster_search_tool: tools.cluster_search.cluster_search_tool
+  cm: reportlab.lib.units.cm
+  colors: reportlab.lib.colors
+  config: common.config
+  Conflict: google.cloud.exceptions.Conflict
+  conversation_classifier_agent: sub_agents.conversation_classifier.conversation_classifier_agent
+  CONVERSATION_CLASSIFIER_PROMPT: prompts.CONVERSATION_CLASSIFIER_PROMPT
+  create_meeting_tool: tools.calendar_utils.create_meeting_tool
+  create_offer_file: create_pdf_offer.create_offer_file
+  dataclass: dataclasses.dataclass
+  DataPart: a2a.types.DataPart
+  DATASET_ID: config.DATASET_ID
+  datetime: datetime.datetime
+  default: google.auth.default
+  DEFAULT_LEAD_FINDER_ARTIFACT_NAME: common.config.DEFAULT_LEAD_FINDER_ARTIFACT_NAME
+  DEFAULT_SDR_ARTIFACT_NAME: common.config.DEFAULT_SDR_ARTIFACT_NAME
+  DEFAULT_UI_CLIENT_URL: common.config.DEFAULT_UI_CLIENT_URL
+  DefaultRequestHandler: a2a.server.request_handlers.DefaultRequestHandler
+  defaults: common.config
+  Depends: fastapi.Depends
+  Dict: typing.Dict
+  draft_writer_agent: draft_writer_agent.draft_writer_agent
+  DRAFT_WRITER_PROMPT: prompts.DRAFT_WRITER_PROMPT
+  edit_proposal_content_tool: content_editor_tools.edit_proposal_content_tool
+  ElevenLabs: elevenlabs.ElevenLabs
+  ELEVENLABS_AGENT_ID: config.ELEVENLABS_AGENT_ID
+  ELEVENLABS_API_KEY: config.ELEVENLABS_API_KEY
+  ELEVENLABS_PHONE_NUMBER_ID: config.ELEVENLABS_PHONE_NUMBER_ID
+  email_agent: sub_agents.email_sender.email_agent.email_agent
+  email_analyzer: sub_agents.email_analyzer_instance.email_analyzer
+  EMAIL_ANALYZER_PROMPT: prompts.EMAIL_ANALYZER_PROMPT
+  email_checker_agent: sub_agents.email_checker_agent.email_checker_agent
+  EMAIL_CHECKER_PROMPT: prompts.EMAIL_CHECKER_PROMPT
+  email_crafter_agent: email_crafter_agent.email_crafter_agent
+  EMAIL_CRAFTER_PROMPT: outreach_email_prompt.EMAIL_CRAFTER_PROMPT
+  email_sender_agent: email_sender_agent.email_sender_agent
+  EMAIL_SENDER_AGENT_PROMPT: outreach_email_prompt.EMAIL_SENDER_AGENT_PROMPT
+  EmailAnalyzer: email_analyzer.EmailAnalyzer
+  encoders: email.encoders
+  engagement_saver_agent: sub_agents.engagement_saver_agent.engagement_saver_agent
+  ENGAGEMENT_SAVER_PROMPT: outreach_email_prompt.ENGAGEMENT_SAVER_PROMPT
+  Enum: enum.Enum
+  Event: google.adk.events.Event
+  EventActions: google.adk.events.EventActions
+  EventQueue: a2a.server.events.EventQueue
+  fact_checker_agent: fact_checker_agent.fact_checker_agent
+  FACT_CHECKER_PROMPT: prompts.FACT_CHECKER_PROMPT
+  FastAPI: fastapi.FastAPI
+  Field: pydantic.Field
+  FileResponse: fastapi.responses.FileResponse
+  Form: fastapi.Form
+  Frame: reportlab.platypus.Frame
+  FRESH_API_KEY: config.GOOGLE_MAPS_API_KEY
+  FunctionTool: google.adk.tools.FunctionTool
+  genai: google.generativeai
+  genai_types: google.genai.types
+  GenerationConfig: vertexai.generative_models.GenerationConfig
+  GenerativeModel: vertexai.generative_models.GenerativeModel
+  getSampleStyleSheet: reportlab.lib.styles.getSampleStyleSheet
+  GMAIL_SCOPES: config.GMAIL_SCOPES
+  google_maps_agent: google_maps_agent.google_maps_agent
+  GOOGLE_MAPS_AGENT_PROMPT: prompts.GOOGLE_MAPS_AGENT_PROMPT
+  GOOGLE_MAPS_API_KEY: config.GOOGLE_MAPS_API_KEY
+  google_maps_search_tool: tools.maps_search.google_maps_search_tool
+  google_search: google.adk.tools.google_search
+  googlemaps: googlemaps
+  HexColor: reportlab.lib.colors.HexColor
+  HRFlowable: reportlab.platypus.HRFlowable
+  HTMLResponse: fastapi.responses.HTMLResponse
+  HttpError: googleapiclient.errors.HttpError
+  httpx: httpx
+  inch: reportlab.lib.units.inch
+  InMemoryArtifactService: google.adk.artifacts.InMemoryArtifactService
+  InMemoryMemoryService: google.adk.memory.InMemoryMemoryService
+  InMemorySessionService: google.adk.sessions.InMemorySessionService
+  InMemoryTaskStore: a2a.server.tasks.InMemoryTaskStore
+  InvocationContext: google.adk.agents.invocation_context.InvocationContext
+  is_meeting_request_llm: tools.meeting_request_llm.is_meeting_request_llm
+  Jinja2Templates: fastapi.templating.Jinja2Templates
+  json: json
+  JSONResponse: starlette.responses.JSONResponse
+  JSONRPCErrorResponse: a2a.types.JSONRPCErrorResponse
+  KeepTogether: reportlab.platypus.KeepTogether
+  lead_clerk_agent: lead_clerk_agent.lead_clerk_agent
+  LEAD_CLERK_PROMPT: prompts.LEAD_CLERK_PROMPT
+  lead_finder_agent: lead_finder.agent.lead_finder_agent
+  lead_manager_adk_agent: agent.root_agent
+  LeadFinderAgentExecutor: agent_executor.LeadFinderAgentExecutor
+  LeadManagerAgentExecutor: agent_executor.LeadManagerAgentExecutor
+  List: typing.List
+  LlmAgent: google.adk.agents.llm_agent.LlmAgent
+  load_dotenv: dotenv.load_dotenv
+  logging: logging
+  LoopAgent: google.adk.agents.LoopAgent
+  mark_email_read_tool: tools.check_email.mark_email_read_tool
+  markdown: markdown
+  MEETING_TABLE_ID: config.MEETING_TABLE_ID
+  merger_agent: sub_agents.merger_agent.merger_agent
+  MERGER_AGENT_PROMPT: prompts.MERGER_AGENT_PROMPT
+  MessageSendConfiguration: a2a.types.MessageSendConfiguration
+  MessageSendParams: a2a.types.MessageSendParams
+  MIMEBase: email.mime.base.MIMEBase
+  MIMEMultipart: email.mime.multipart.MIMEMultipart
+  MIMEText: email.mime.text.MIMEText
+  mimetypes: mimetypes
+  MODEL: config.MODEL
+  MODEL_THINK: config.MODEL_THINK
+  NotFound: google.cloud.exceptions.NotFound
+  offer_file_creator_agent: sub_agents.offer_file_creator_agent.offer_file_creator_agent
+  OFFER_FILE_CREATOR_PROMPT: outreach_email_prompt.OFFER_FILE_CREATOR_PROMPT
+  Optional: typing.Optional
+  os: os
+  outreach_caller_agent: sub_agents.outreach_caller_agent.outreach_caller_agent
+  OUTREACH_CALLER_PROMPT: prompts.OUTREACH_CALLER_PROMPT
+  outreach_email_agent: outreach_email_agent.outreach_email_agent
+  override: typing_extensions.override
+  PageBreak: reportlab.platypus.PageBreak
+  PageTemplate: reportlab.platypus.PageTemplate
+  Paragraph: reportlab.platypus.Paragraph
+  ParagraphStyle: reportlab.lib.styles.ParagraphStyle
+  ParallelAgent: google.adk.agents.ParallelAgent
+  parsedate_to_datetime: email.utils.parsedate_to_datetime
+  Part: a2a.types.Part
+  Path: pathlib.Path
+  phone_call_tool: tools.phone_call.phone_call_tool
+  phone_number_validation_callback: callbacks.phone_number_validation_callback
+  post_action_agent: sub_agents.post_action_agent.post_action_agent
+  POST_ACTION_PROMPT: prompts.POST_ACTION_PROMPT
+  post_lead_manager_callback: callbacks.post_lead_manager_callback
+  post_results_callback: callbacks.post_results_callback
+  potential_lead_finder_agent: sub_agents.potential_lead_finder_agent.potential_lead_finder_agent
+  prepare_prompt: prompt_prepare_agent.prepare_prompt
+  prevent_duplicate_call_callback: callbacks.prevent_duplicate_call_callback
+  process_decision: process_decision_agent.process_decision
+  PROJECT: config.PROJECT
+  PROMPT_PREPARE_PROMPT: outreach_email_prompt.PROMPT_PREPARE_PROMPT
+  proposal_generator_agent: sub_agents.proposal_generator_agent.proposal_generator_agent
+  pubsub_v1: google.cloud.pubsub_v1
+  pytz: pytz
+  quality_checker_agent: quality_checker_agent.quality_checker_agent
+  QUALITY_CHECKER_PROMPT: specs_prompts.QUALITY_CHECKER_PROMPT
+  re: re
+  ReadonlyContext: google.adk.agents.readonly_context.ReadonlyContext
+  RedirectResponse: fastapi.responses.RedirectResponse
+  replace_content_section_tool: content_editor_tools.replace_content_section_tool
+  Request: starlette.requests.Request
+  REQUEST_HUMAN_CREATION_PROMPT: outreach_email_prompt.REQUEST_HUMAN_CREATION_PROMPT
+  request_human_input_tool: tools.human_creation_tool.request_human_input_tool
+  request_URL: request_human_creation.request_URL
+  RequestContext: a2a.server.agent_execution.RequestContext
+  requests: requests
+  requirements_refiner_agent: requirements_refiner_agent.requirements_refiner_agent
+  REQUIREMENTS_REFINER_PROMPT: specs_prompts.REQUIREMENTS_REFINER_PROMPT
+  research_lead_agent: sub_agents.research_lead_agent.research_lead_agent
+  RESEARCH_LEAD_PROMPT: prompts.RESEARCH_LEAD_PROMPT
+  RLImage: reportlab.platypus.Image
+  root_agent: lead_manager.agent.root_agent
+  ROOT_AGENT_PROMPT: prompts.ROOT_AGENT_PROMPT
+  Route: starlette.routing.Route
+  Runner: google.adk.Runner
+  SALES_EMAIL: config.SALES_EMAIL
+  save_meeting_tool: tools.bigquery_utils.save_meeting_tool
+  sdr_agent: sdr.agent.sdr_agent
+  sdr_bigquery_upload_tool: tools.bigquery_utils.sdr_bigquery_upload_tool
+  sdr_router: sub_agents.sdr_router_instance.sdr_router
+  SDRAgentExecutor: agent_executor.SDRAgentExecutor
+  SDRRouter: sdr_router.SDRRouter
+  send_email_with_attachment_tool: tools.gmail_service_account_tool.send_email_with_attachment_tool
+  send_hot_lead_to_ui: callbacks.send_hot_lead_to_ui
+  send_sdr_update_to_ui: sdr.callbacks.send_sdr_update_to_ui
+  send_ui_notification: sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool.send_ui_notification
+  SendMessageRequest: a2a.types.SendMessageRequest
+  SendMessageResponse: a2a.types.SendMessageResponse
+  SendMessageSuccessResponse: a2a.types.SendMessageSuccessResponse
+  SequentialAgent: google.adk.agents.SequentialAgent
+  service_account: google.oauth2.service_account
+  SERVICE_ACCOUNT_FILE: config.SERVICE_ACCOUNT_FILE
+  Session: google.adk.sessions.Session
+  Set: typing.Set
+  simple_main: simple_main.main
+  SimpleDocTemplate: reportlab.platypus.SimpleDocTemplate
+  Spacer: reportlab.platypus.Spacer
+  specification_creator_agent: sub_agents.specification_creator.specification_creator_agent.specification_creator_agent
+  SpecStatusCheckerAgent: spec_status_checker_agent.SpecStatusCheckerAgent
+  Starlette: starlette.applications.Starlette
+  StaticFiles: fastapi.staticfiles.StaticFiles
+  submit_human_response: sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool.submit_human_response
+  sys: sys
+  TA_CENTER: reportlab.lib.enums.TA_CENTER
+  TA_JUSTIFY: reportlab.lib.enums.TA_JUSTIFY
+  TA_LEFT: reportlab.lib.enums.TA_LEFT
+  TA_RIGHT: reportlab.lib.enums.TA_RIGHT
+  Table: reportlab.platypus.Table
+  TABLE_ID: config.TABLE_ID
+  TableOfContents: reportlab.platypus.tableofcontents.TableOfContents
+  TableStyle: reportlab.platypus.TableStyle
+  TaskState: a2a.types.TaskState
+  TaskUpdater: a2a.server.tasks.TaskUpdater
+  template: spec_template.SPEC_MARKDOWN_TEMPLATE
+  TextPart: a2a.types.TextPart
+  threading: threading
+  ThreadPoolExecutor: concurrent.futures.ThreadPoolExecutor
+  time: time
+  timedelta: datetime.timedelta
+  ToolContext: google.adk.tools.tool_context.ToolContext
+  types: google.genai.types
+  unescape: html.unescape
+  urlparse: urllib.parse.urlparse
+  uuid: uuid
+  uvicorn: uvicorn
+  ValidationError: pydantic.ValidationError
+  vertexai: vertexai
+  website_creator_agent: sub_agents.website_creator.websiter_creator_agent.website_creator_agent
+  WebSocket: fastapi.WebSocket
+  WebSocketDisconnect: fastapi.WebSocketDisconnect
+  white: reportlab.lib.colors.white
+
+functions:
+  __call__:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, canvas, doc]
+  __init__:
+    type: sync
+    module: lead_manager.lead_manager.sub_agents.email_analyzer
+    args: [self, name, calendar_organizer_agent, output_key]
+  __maybe_save_output_to_state:
+    type: sync
+    module: lead_manager.lead_manager.sub_agents.email_analyzer
+    args: [self, event]
+  __new__:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [cls]
+  __post_init__:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self]
+  _create_styles:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self]
+  _draw_content_card:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, canvas, width, height]
+  _draw_footer:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, canvas, width, height]
+  _draw_gradient_background:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, canvas, width, height]
+  _draw_header:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, canvas, width, height]
+  _ensure_client:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self]
+  _ensure_dataset_exists:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self]
+  _ensure_table_exists:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self]
+  _get_existing_place_ids:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self, place_ids]
+    params:
+      returns: set
+  _get_maps_client:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+  _get_mock_results:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self, city, business_type]
+    params:
+      returns: List[Dict]
+  _get_open_status:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self, hours]
+    params:
+      returns: bool
+  _get_place_details:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self, place_id]
+    params:
+      returns: Dict
+  _get_primary_category:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self, types]
+    params:
+      returns: str
+  _init_elevenlabs_client:
+    type: sync
+    module: sdr.sdr.tools.phone_call
+  _init_gmail_service:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  _initialize_client:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self]
+  _insert_rows:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+  _is_meeting_request_llm:
+    type: async
+    module: lead_manager.lead_manager.sub_agents.email_analyzer
+    args: [self, email_data, ctx]
+    params:
+      returns: dict
+  _make_call:
+    type: async
+    module: sdr.sdr.tools.phone_call
+    args: [to_number, system_prompt, first_message, poll_interval]
+    params:
+      returns: dict
+  _mock_upload:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self, businesses, city, search_type]
+    params:
+      returns: Dict
+  _parse_html_to_elements:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, html_content]
+  _process_inline_elements:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, element]
+  _process_list:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, list_element]
+  _process_table:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, table_element]
+  _run_async_impl:
+    type: async
+    module: lead_manager.lead_manager.sub_agents.email_analyzer
+    args: [self, ctx]
+    params:
+      returns: AsyncGenerator
+  _run_query:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+  _skip_human_creation_if_exists:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.request_human_creation
+    args: [tool, args, tool_context]
+  _validate_business_data:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self, business]
+    params:
+      returns: Dict
+  _write_file:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+  _write_json_file:
+    type: sync
+    module: sdr.sdr.tools.bigquery_utils
+    args: [filepath, data]
+    params:
+      returns: None
+  add:
+    type: sync
+    module: sdr.sdr.tools.phone_call
+    args: [msg]
+  add_content_section:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.content_editor_tools
+    args: [current_content, section_name, section_content, position]
+    params:
+      returns: str
+  agent_callback:
+    type: async
+    module: ui_client.main
+    args: [update]
+  architecture_diagram:
+    type: async
+    module: ui_client.main
+    args: [request]
+    params:
+      returns: HTMLResponse
+  bigquery_accepted_offer_upload:
+    type: async
+    module: sdr.sdr.tools.bigquery_utils
+    args: [business_name, business_id, contact_email, offer_details, notes]
+    params:
+      returns: Dict
+  bigquery_email_engagement_upload:
+    type: async
+    module: sdr.sdr.tools.bigquery_utils
+    args: [recipient_email, subject, status, campaign_id, notes]
+    params:
+      returns: Dict
+  bigquery_no_website_upload:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [data, city, search_type]
+    params:
+      returns: Dict
+  bigquery_query_leads:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [city, category, min_rating, lead_status, limit]
+    params:
+      returns: Dict
+  bigquery_query_no_website_leads:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [city, category, min_rating, lead_status, limit]
+    params:
+      returns: Dict
+  bigquery_upload:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [data, city, search_type]
+    params:
+      returns: Dict
+  call_lead_finder_agent:
+    type: async
+    module: ui_client.main
+    args: [city, session_id]
+    params:
+      returns: dict
+  call_lead_finder_agent_a2a:
+    type: async
+    module: ui_client.main
+    args: [city, session_id]
+    params:
+      returns: dict
+  call_lead_finder_agent_simple:
+    type: async
+    module: ui_client.main
+    args: [city, session_id]
+    params:
+      returns: dict
+  call_lead_manager_agent:
+    type: async
+    module: ui_client.main
+    args: [query, session_id]
+    params:
+      returns: dict
+  call_lead_manager_agent_a2a:
+    type: async
+    module: ui_client.main
+    args: [query, session_id]
+    params:
+      returns: dict
+  call_lead_manager_agent_simple:
+    type: async
+    module: ui_client.main
+    args: [query, session_id]
+    params:
+      returns: dict
+  call_sdr_agent:
+    type: async
+    module: ui_client.main
+    args: [business_data, session_id]
+    params:
+      returns: dict
+  call_sdr_agent_a2a:
+    type: async
+    module: ui_client.main
+    args: [business_data, session_id]
+    params:
+      returns: dict
+  call_sdr_agent_simple:
+    type: async
+    module: ui_client.main
+    args: [business_data, session_id]
+    params:
+      returns: dict
+  cancel:
+    type: async
+    module: sdr.agent_executor
+    args: [self, context, event_queue]
+  cancel_human_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [request_id]
+    params:
+      returns: bool
+  cancel_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, request_id]
+  check_calendar_availability:
+    type: async
+    module: lead_manager.lead_manager.tools.calendar_utils
+    args: [days_ahead]
+    params:
+      returns: Dict
+  check_hot_lead:
+    type: async
+    module: lead_manager.lead_manager.tools.bigquery_utils
+    args: [email_address]
+    params:
+      returns: bool
+  check_pubsub_health:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  check_recent_messages:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  check_unread_emails:
+    type: async
+    module: lead_manager.lead_manager.tools.check_email
+    params:
+      returns: Dict
+  cleanup_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, request_id]
+  cluster_search:
+    type: sync
+    module: lead_finder.lead_finder.tools.cluster_search
+    args: [city]
+    params:
+      returns: dict
+  connect:
+    type: async
+    module: ui_client.main
+    args: [self, websocket]
+  convert_markdown_to_story:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [self, markdown_content]
+  create_meeting_with_lead:
+    type: async
+    module: lead_manager.lead_manager.tools.calendar_utils
+    args: [lead_name, lead_email, meeting_subject, description, duration_minutes, preferred_date, preferred_time, attendees]
+    params:
+      returns: Dict
+  create_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, prompt]
+    params:
+      returns: str
+  create_sales_proposal_pdf:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.create_pdf_offer
+    args: [markdown_offer]
+    params:
+      returns: str
+  create_service_account_credentials:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.gmail_service_account_tool
+  cron_worker:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+  debug_static:
+    type: async
+    module: ui_client.main
+  deduplicate_businesses:
+    type: sync
+    module: lead_finder.lead_finder.utils
+    args: [businesses]
+    params:
+      returns: List[dict]
+  disconnect:
+    type: sync
+    module: ui_client.main
+    args: [self, websocket]
+  edit_proposal_content:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.content_editor_tools
+    args: [current_content, edit_instructions]
+    params:
+      returns: str
+  ensure_no_website_table_exists:
+    type: sync
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [client, dataset_ref]
+  error_app:
+    type: async
+    module: sdr.__main__
+    args: [request]
+  execute:
+    type: async
+    module: sdr.agent_executor
+    args: [self, context, event_queue]
+  extract_city_from_address:
+    type: sync
+    module: sdr.sdr.callbacks
+    args: [address]
+    params:
+      returns: Optional[str]
+  extract_email_address:
+    type: sync
+    module: lead_manager.lead_manager.tools.check_email
+    args: [email_string]
+  extract_message_body:
+    type: sync
+    module: lead_manager.lead_manager.tools.check_email
+    args: [message]
+  extract_text_from_part:
+    type: sync
+    module: lead_manager.lead_manager.tools.check_email
+    args: [part]
+  format_business_for_bigquery:
+    type: sync
+    module: lead_finder.lead_finder.utils
+    args: [business]
+    params:
+      returns: dict
+  format_currency:
+    type: sync
+    module: ui_client.main
+    args: [value]
+    params:
+      returns: str
+  format_datetime:
+    type: sync
+    module: ui_client.main
+    args: [dt]
+    params:
+      returns: str
+  generate_available_slots:
+    type: sync
+    module: lead_manager.lead_manager.tools.calendar_utils
+    args: [start_date, end_date, busy_slots, slot_duration]
+  get_businesses:
+    type: async
+    module: ui_client.main
+  get_function_call_auth_config:
+    type: sync
+    module: sdr.auth_helpers
+    args: [event]
+    params:
+      returns: AuthConfig
+  get_function_call_id:
+    type: sync
+    module: sdr.auth_helpers
+    args: [event]
+    params:
+      returns: str
+  get_pending_human_input_requests:
+    type: async
+    module: ui_client.main
+  get_pending_requests:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    params:
+      returns: Dict
+  get_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, request_id]
+    params:
+      returns: Optional[HumanRequest]
+  get_status:
+    type: async
+    module: ui_client.main
+  get_thread_details:
+    type: sync
+    module: lead_manager.lead_manager.tools.check_email
+    args: [service, thread_id]
+  get_user_input:
+    type: async
+    module: sdr.auth_helpers
+    args: [prompt]
+    params:
+      returns: str
+  google_maps_high_rated_search:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [city, min_rating]
+    params:
+      returns: Dict
+  google_maps_nearby_search:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [city, business_type]
+    params:
+      returns: Dict
+  google_maps_search:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [city, business_type, min_rating, max_results, exclude_websites]
+    params:
+      returns: Dict
+  health_check:
+    type: async
+    module: sdr.__main__
+    args: [request]
+  human_creation:
+    type: async
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [website_creation_prompt, tool_context]
+    params:
+      returns: str
+  human_input_callback:
+    type: async
+    module: sdr.__main__
+    args: [request]
+  is_meeting_request_llm:
+    type: async
+    module: lead_manager.lead_manager.tools.meeting_request_llm
+    args: [email_data, agent_name]
+    params:
+      returns: Dict
+  is_pending_auth_event:
+    type: sync
+    module: sdr.auth_helpers
+    args: [event]
+    params:
+      returns: bool
+  is_session_active:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, session_id]
+    params:
+      returns: bool
+  lifespan:
+    type: async
+    module: ui_client.main
+    args: [app]
+  log_to_file:
+    type: sync
+    module: sdr.agent_executor
+    args: [message]
+  main:
+    type: sync
+    module: sdr.__main__
+    args: [host, port]
+  mark_email_as_read:
+    type: async
+    module: lead_manager.lead_manager.tools.check_email
+    args: [email_message_id]
+    params:
+      returns: Dict
+  mark_session_active:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, session_id]
+  mark_session_inactive:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, session_id]
+  message_callback:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self, message]
+  notify_meeting_arranged:
+    type: async
+    module: lead_manager.lead_manager.tools.ui_notification
+    args: [meeting_data, lead_data, email_data]
+    params:
+      returns: Dict
+  parse_llm_json_output:
+    type: sync
+    module: lead_manager.lead_manager.sub_agents.email_analyzer
+    args: [raw_data]
+    params:
+      returns: dict
+  phone_call:
+    type: async
+    module: sdr.sdr.tools.phone_call
+    args: [business_data, proposal]
+    params:
+      returns: dict
+  phone_number_validation_callback:
+    type: async
+    module: sdr.sdr.callbacks
+    args: [tool, args, tool_context]
+    params:
+      returns: Optional[Dict]
+  post_lead_manager_callback:
+    type: async
+    module: lead_manager.lead_manager.callbacks
+    args: [callback_context]
+    params:
+      returns: Optional[genai_types.Content]
+  post_results_callback:
+    type: async
+    module: sdr.sdr.callbacks
+    args: [callback_context]
+    params:
+      returns: Optional[genai_types.Content]
+  prevent_duplicate_call_callback:
+    type: async
+    module: sdr.sdr.callbacks
+    args: [tool, args, tool_context]
+    params:
+      returns: Optional[dict]
+  process_gmail_notification:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self, notification_data]
+  process_new_message:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self, message_id]
+  query_businesses:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self, city, category, min_rating, lead_status, limit]
+    params:
+      returns: Dict
+  read_root:
+    type: async
+    module: ui_client.main
+    args: [request]
+    params:
+      returns: HTMLResponse
+  receive_human_input_request:
+    type: async
+    module: ui_client.main
+    args: [request]
+  replace_content_section:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.content_editor_tools
+    args: [current_content, section_name, new_section_content]
+    params:
+      returns: str
+  replacement:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.content_editor_tools
+    args: [match]
+  reset_state:
+    type: async
+    module: ui_client.main
+  run_lead_finding_process:
+    type: async
+    module: ui_client.main
+    args: [city, session_id]
+  safe_json_parse:
+    type: sync
+    module: sdr.sdr.callbacks
+    args: [value, key_name]
+    params:
+      returns: any
+  save_meeting_arrangement:
+    type: async
+    module: lead_manager.lead_manager.tools.bigquery_utils
+    args: [calendar_request, email_data]
+    params:
+      returns: Dict
+  sdr_bigquery_upload:
+    type: async
+    module: sdr.sdr.tools.bigquery_utils
+    args: [business_data, proposal, call_category]
+    params:
+      returns: dict
+  search_businesses:
+    type: sync
+    module: lead_finder.lead_finder.tools.maps_search
+    args: [self, city, business_type, radius, min_rating, max_results, exclude_websites]
+    params:
+      returns: List[Dict]
+  send_business_to_sdr:
+    type: async
+    module: ui_client.main
+    args: [business_id, user_phone]
+  send_calendar_notification_to_ui:
+    type: sync
+    module: lead_manager.lead_manager.callbacks
+    args: [calendar_request]
+    params:
+      returns: None
+  send_email:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.gmail_service_account_tool
+    args: [to_email, subject, body, attachment_path]
+    params:
+      returns: dict
+  send_email_with_attachment:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.tools.gmail_service_account_tool
+    args: [crafted_email, attachment_path, tool_context]
+    params:
+      returns: dict
+  send_hot_lead_to_ui:
+    type: sync
+    module: lead_manager.lead_manager.callbacks
+    args: [email_data]
+  send_sdr_update_to_ui:
+    type: sync
+    module: sdr.sdr.callbacks
+    args: [business_data, email_sent_result]
+    params:
+      returns: None
+  send_ui_notification:
+    type: async
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [request_id, prompt, ui_endpoint, max_retries]
+    params:
+      returns: bool
+  send_update:
+    type: async
+    module: ui_client.main
+    args: [self, data]
+  send_update_to_ui:
+    type: sync
+    module: lead_finder.lead_finder.callbacks
+    args: [business_data]
+  setup_logging:
+    type: sync
+    module: ui_client.__main__
+    args: [log_level]
+  simple_test:
+    type: sync
+    module: lead_manager.lead_manager.tools.meeting_request_llm
+  start_cron_job:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  start_lead_finding:
+    type: async
+    module: ui_client.main
+    args: [city]
+  start_listening:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  stop_cron_job:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  submit_human_input_response:
+    type: async
+    module: ui_client.main
+    args: [request_id, response]
+  submit_human_response:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [request_id, url]
+    params:
+      returns: bool
+  test_connection:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self]
+  test_human_creation:
+    type: async
+    module: sdr.__main__
+    args: [request]
+  test_is_meeting_request_llm:
+    type: async
+    module: lead_manager.lead_manager.tools.meeting_request_llm
+  test_ui_callback:
+    type: async
+    module: sdr.__main__
+    args: [request]
+  trigger_adk_agent:
+    type: sync
+    module: gmail_pubsub_listener.gmail_listener_service
+    args: [self, message_id, sender, subject, full_message]
+  trigger_lead_manager:
+    type: async
+    module: ui_client.main
+  update_request:
+    type: sync
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [self, request_id, url]
+  upload_businesses:
+    type: async
+    module: lead_finder.lead_finder.tools.bigquery_utils
+    args: [self, businesses, city, search_type]
+    params:
+      returns: Dict
+  validate_us_phone_number:
+    type: sync
+    module: sdr.sdr.callbacks
+    args: [phone_number]
+    params:
+      returns: Dict
+  wait_for_human_response:
+    type: async
+    module: sdr.sdr.sub_agents.outreach_email_agent.sub_agents.website_creator.tools.human_creation_tool
+    args: [request_id, timeout]
+    params:
+      returns: Optional[str]
+  websocket_endpoint:
+    type: async
+    module: ui_client.main
+    args: [websocket]
+
+variables:
+  CLOUD_PROJECT_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+  CLOUD_PROJECT_REGION:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+  DATASET_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  ELEVENLABS_AGENT_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  ELEVENLABS_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  ELEVENLABS_PHONE_NUMBER_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  GOOGLE_API_KEY:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [ui_client.__main__]
+  GOOGLE_CLOUD_CLIENT_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  GOOGLE_CLOUD_CLIENT_SECRET:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  GOOGLE_CLOUD_PROJECT:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, sdr.sdr.tools.bigquery_utils, lead_manager.lead_manager.config]
+  GOOGLE_MAPS_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_finder.lead_finder.config]
+  GOOGLE_SEARCH_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  GOOGLE_SEARCH_ENGINE_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  LEAD_FINDER_SERVICE_URL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [ui_client.__main__, ui_client.main]
+  LEAD_MANAGER_SERVICE_URL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [ui_client.__main__, ui_client.main]
+  LEAD_MANAGER_URL:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gmail_pubsub_listener.gmail_listener_service]
+  MEETING_TABLE_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+  MODEL:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  MODEL_THINK:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_manager.lead_manager.config]
+  PROJECT_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gmail_pubsub_listener.gmail_listener_service]
+  SALES_EMAIL:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, gmail_pubsub_listener.gmail_listener_service, lead_manager.lead_manager.config]
+  SDR_SERVICE_URL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [ui_client.__main__, ui_client.main, sdr.__main__]
+  SERVICE_ACCOUNT_FILE:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, sdr.sdr.sub_agents.outreach_email_agent.tools.gmail_service_account_tool, gmail_pubsub_listener.gmail_listener_service,
+        lead_manager.lead_manager.config]
+  SUBSCRIPTION_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+  SUBSCRIPTION_NAME:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gmail_pubsub_listener.gmail_listener_service]
+  TABLE_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  TEMPERATURE:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  TEST:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  TOP_K:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  TOP_P:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_finder.lead_finder.config, lead_manager.lead_manager.config]
+  TOPIC_NAME:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+  TWILIO_ACCOUNT_SID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  TWILIO_AUTH_TOKEN:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  TWILIO_PHONE_NUMBER:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config]
+  UI_CLIENT_SERVICE_URL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [lead_manager.lead_manager.tools.ui_notification, lead_finder.lead_finder.callbacks, lead_manager.lead_manager.callbacks,
+        sdr.sdr.callbacks]
+  UI_SERVICE_ENABLED:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [sdr.sdr.config, lead_manager.lead_manager.config]
+  USERS_TO_MONITOR:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [lead_manager.lead_manager.config]
+
+files:
+  .secrets/sales-automation-service.json:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists]
+  /app/sales_shortcut/ui_client/static:
+    type: literal
+    actions: [read]
+  /app/ui_client/static:
+    type: literal
+    actions: [read]
+  attachment_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists, open]
+  debug_file:
+    type: variable
+    actions: [write]
+    params:
+      caller: [open]
+      alias: [f]
+  filepath:
+    type: variable
+    actions: [write]
+    params:
+      caller: [open]
+      alias: [f]
+  lead_finder/lead_finder_agent.log:
+    type: literal
+    actions: [read]
+    params:
+      path: [root_path]
+  log_file:
+    type: variable
+    actions: [write, read]
+    params:
+      caller: [open]
+      alias: [f]
+  phone_call_debug_detailed.json:
+    type: literal
+    actions: [read]
+    params:
+      caller: [phone_call]
+      path: [root_path]
+  phone_call_tool_usage.log:
+    type: literal
+    actions: [read]
+    params:
+      caller: [phone_call]
+      path: [root_path]
+  root_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [Path.cwd()]
+  sdr/sdr_agent.log:
+    type: literal
+    actions: [read]
+    params:
+      path: [root_path]
+  static_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.walk]
+  ZemZenProposal.pdf:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [current_dir, ZemZenProposal.pdf]
+
+networks:
+  "127.0.0.1":
+    type: api
+    actions: [GET]
+    urls: ['/{...}']
+    protocols: [http]
+    ports: ["80"]
+    params:
+      pattern: http://127.0.0.1:{DEFAULT_LEAD_FINDER_PORT}
+  "127.0.0.1.1":
+    type: api
+    actions: [GET]
+    urls: ['/{...}']
+    protocols: [http]
+    ports: ["80"]
+    params:
+      pattern: http://127.0.0.1:{DEFAULT_LEAD_MANAGER_PORT}
+  "127.0.0.1.2":
+    type: api
+    actions: [GET]
+    urls: ['/{...}']
+    protocols: [http]
+    ports: ["80"]
+    params:
+      pattern: http://127.0.0.1:{DEFAULT_SDR_PORT}
+  "127.0.0.1.3":
+    type: api
+    actions: [GET]
+    urls: ['/{...}']
+    protocols: [http]
+    ports: ["80"]
+    params:
+      pattern: http://127.0.0.1:{UI_CLIENT_SERVICE_NAME}
+  "127.0.0.1.4":
+    type: api
+    actions: [GET]
+    urls: ['/{...}']
+    protocols: [http]
+    ports: ["80"]
+    params:
+      pattern: http://127.0.0.1:{DEFAULT_HUMAN_INPUT_PORT}
+  agent_card:
+    type: api
+    actions: [GET]
+    protocols: [http]
+    ports: ["80"]
+    params:
+      caller: [main]
+      pattern: http://{host}:{port}
+  localhost:
+    type: api
+    actions: [GET]
+    urls: [/]
+    protocols: [http]
+    ports: ["8084"]
+    params:
+      caller: [AgentCard]
